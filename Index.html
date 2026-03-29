@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-br">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>Projeto Aniversário</title>  
+<style>  
+  .player{
+  position:relative;
+  width:300px;
+}
+
+.player img{
+  width:100%;
+  display:block;
+}
+
+/* botões invisíveis */
+.btn{
+  position:absolute;
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  opacity:0;
+}
+
+/* POSIÇÕES AJUSTADAS PRA SUA IMAGEM */
+.next{
+  bottom:100px;
+  right:60px;
+  width:30px;
+  height:40px;
+}
+
+.prev{
+  bottom:100px;
+  left:60px;
+  width:30px;
+  height:40px;
+}
+*{  
+box-sizing:border-box;  
+}  
+  
+body{  
+background:black;  
+margin:0;  
+font-family: "Times New Roman", serif;  
+overflow-x:hidden;  
+}  
+  
+/* Cabeçalho */  
+  
+header{  
+background:#0f1a2b;  
+color:white;  
+text-align:center;  
+padding:18px;  
+font-size:22px;  
+}  
+  
+/* Área visível */  
+  
+.wrapper{
+  height:calc(100vh - 60px);
+  overflow:hidden;
+  position:relative; /* 👈 ISSO AQUI */
+}
+  
+/* Container */  
+  
+.container{  
+display:flex;  
+height:100%;  
+transition:transform 0.5s ease;  
+}  
+  
+/* Páginas */
+
+.pagina{
+color: white;
+width:100vw;
+height:100%;
+flex-shrink:0;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:30px;
+font-size:30px;
+padding-bottom:80px; /* espaço pros botões */
+}
+
+/* Caixa de texto */
+
+.texto{
+max-width:600px;
+margin:0 auto;
+
+padding:30px;
+
+font-size:18px;
+line-height:1.8;
+
+color:white;
+
+background:transparent;
+backdrop-filter: blur(8px);
+
+border-radius:15px;
+
+box-shadow:0 6px 20px rgba(0,0,0,0.15);
+}
+  
+.botoes{
+  position:fixed;
+  bottom:20px;
+  left:0;
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  padding:0 20px;
+  z-index:9999;
+}
+  
+button{  
+padding:12px 22px;  
+border:none;  
+background:#0f1a2b;  
+color:white;  
+font-size:15px;  
+border-radius:8px;  
+cursor:pointer;  
+transition:0.3s;  
+}  
+  
+button:hover{  
+background:#52677d;  
+transform:scale(1.05);  
+}  
+  
+</style> 
+
+</head>  
+
+<body> 
+
+<header>  
+Feliz Aniversário!!  
+</header> 
+<div class="wrapper">
+<div class="container" id="container"> 
+<div class="pagina">
+<h1>Parabéns, 22ko!</h1>
+
+<div class="texto">
+<p>
+Espero passar essa data com você por muitos anos ainda. Acredite, não vai se livrar de mim assim tão cedo. Quero comemorar ao seu lado cada conquista sua, assim como quero te apoiar em cada situação complicada.
+Não sou capaz de citar aqui todas as suas qualidades, são muitas, mas que você continue sendo assim, determinado, tranquilo, gentil, carinhoso, enfim, essa pessoa sensacional que você é. Talvez discorde, mas você é incrível, meu bem.
+Sempre me apoiou, aconselhou e me ouviu. Sou grata por te ter na minha vida, por cada momento, por cada carinho, por cada briga, por tudo. Eu te amo demais!
+</p>
+</div>
+</div>
+
+<div class="pagina">  
+<p>Para ser sincera, eu planejava te dar um gift card pra você comprar um daqueles jogos de gente esquisita e tudo. Mas como não deu certo, eu pensei que melhor que te comprar um, seria se eu fizesse um, né? Até porque aposto que ninguém já fez um pra você. Ficou bem simpleszinho, mas tive muita dor de cabeça pra fazer, viu? Afinal, decidi que ia fazer isso faltando umas 3 semanas. Mas quem sabe futuramente eu não melhore ele.
+</p>  
+</div>  
+
+<div class="pagina">  
+
+<h2></h2>
+
+<iframe 
+  src="jogo.html" 
+  width="640" 
+  height="300"
+  style="border:none; margin-top:20px;">
+</iframe>
+
+</div>
+ <div class="pagina">  
+<h2></h2>  
+<p> Fiquei sem ideias do que fazer, então resolvi mostrar algumas músicas que tenho te dedicado. Acho que não fazem muito o seu estilo, mas elas me lembram você. Fiquei com preguiça de baixar uma por uma, então não vai sair som, mas os botões de voltar e passar para a próxima funcionam.</p>  
+</div>  
+<div class="pagina">
+
+  <div class="player">
+    <img id="playerImg" src="1.png">
+
+    <!-- BOTÕES INVISÍVEIS -->
+    <button class="btn next" onclick="proximaImagem()"></button>
+    <button class="btn prev" onclick="imagemAnterior()"></button>
+  </div>
+  
+</div>  
+</div>
+<div class="botoes">  
+  <button onclick="anterior()">Anterior</button>  
+  <button id="btnProx" onclick="proxima()">Próximo</button>  
+</div>
+
+
+<script>
+  
+let pagina = 0;  
+const total = 5;  
+const container = document.getElementById("container");  
+
+let liberado = false
+
+// ESCUTA O JOGO
+window.addEventListener("message", (event)=>{
+  if(event.data === "npc_ok"){
+    liberado = true
+  }
+})
+
+function atualizar(){  
+  container.style.transform = "translateX(-"+(pagina*100)+"vw)";  
+}  
+
+function proxima(){  
+
+  // 🚨 BLOQUEIA SÓ NA PÁGINA DO JOGO
+  if(pagina === 2 && !liberado){
+    alert("Termine o jogo primeiro!")
+    return
+  }
+
+  if(pagina < total-1){  
+    pagina++;  
+    atualizar();  
+  }  
+}  
+
+function anterior(){  
+  if(pagina > 0){  
+    pagina--;  
+    atualizar();  
+  }  
+} 
+
+let imagens = [
+  "1.png",
+  "2.png",
+  "3.png",
+  "4.png",
+  "5.png",
+  "6.png",
+  "7.png",
+  "8.png",
+  "9.png",
+  "10.png",
+  "11.png",
+  "12.png",
+  "13.png",
+  "14.png"
+]
+
+let atual = 0
+
+function proximaImagem(){
+  atual = (atual + 1) % imagens.length
+  document.getElementById("playerImg").src = imagens[atual]
+}
+
+function imagemAnterior(){
+  atual--
+  if(atual < 0) atual = imagens.length - 1
+  document.getElementById("playerImg").src = imagens[atual]
+}
+  
+</script>
+</body>  
+</html>
